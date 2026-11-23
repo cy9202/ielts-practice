@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>口說 Part 1 範例庫</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: 頂部分類＋搜尋；主題一張一張往下排，每題「題目 → 範例回答 → 重點字」；另一頁是全部重點字 */
+:root{
+  --bg:#f7f7f5; --surface:#ffffff; --fg:#26292b; --muted:#6c7172; --line:#dfe1dd;
+  --accent:#5f7a72; --accent-soft:#e3ebe7; --key:#8a5a2b; --key-soft:#f5ebe0; --done:#6f8f6a;
+  --f-display:"Bricolage Grotesque","Noto Sans TC",system-ui,sans-serif;
+  --f-body:"Noto Sans TC",system-ui,-apple-system,"Microsoft JhengHei",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1b1d1e; --surface:#232627; --fg:#e7e8e5; --muted:#9ba09e; --line:#363a3a;
+  --accent:#8fb0a6; --accent-soft:#2c3936; --key:#e0b07a; --key-soft:#3a2e22; --done:#9bbd94; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1b1d1e; --surface:#232627; --fg:#e7e8e5; --muted:#9ba09e; --line:#363a3a;
+  --accent:#8fb0a6; --accent-soft:#2c3936; --key:#e0b07a; --key-soft:#3a2e22; --done:#9bbd94; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-direction:column;gap:4px}
+h1{font-family:var(--f-display);font-weight:700;font-size:28px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);font-size:13.5px;margin:0}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+nav.tabs a{padding:10px 14px;color:var(--muted);text-decoration:none;font-weight:500;border-bottom:2px solid transparent}
+nav.tabs a[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent)}
+.formula{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.formula div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.formula b{display:block;font-size:13px;color:var(--accent)}
+.formula span{font-size:13px;color:var(--muted)}
+.formula code{font-family:var(--f-mono);font-size:12px;color:var(--fg)}
+@media (max-width:560px){.formula{grid-template-columns:minmax(0,1fr)}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chip .n{font-family:var(--f-mono);font-size:11px;opacity:.75;margin-left:4px}
+input[type=search]{font:inherit;font-size:14.5px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 11px;flex:1 1 220px;min-width:0}
+label.sw{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.topic{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.topic-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.topic-h h2{font-family:var(--f-display);font-weight:500;font-size:21px;margin:0}
+.tag{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.qa{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.q{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:15.5px}
+.q .no{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-weight:500;padding-top:3px;flex:none}
+.a{font-size:15.5px;line-height:1.75;margin:0}
+.a.hidden-a{filter:blur(6px);user-select:none;cursor:pointer}
+mark.k{background:var(--key-soft);color:var(--key);font-weight:700;border-radius:3px;padding:0 3px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--muted)}
+.meta .kw b{color:var(--key)}
+.row-btns{display:flex;gap:6px;margin-left:auto}
+button.b{font:inherit;font-size:12.5px;border-radius:6px;padding:3px 10px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+button.b[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--done);color:var(--done)}
+u.pt{text-decoration:underline 2px var(--accent);text-underline-offset:4px}
+.pts{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pchip{font-family:var(--f-mono);font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 6px}
+.patfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13.5px;background:var(--accent-soft);border-radius:8px;padding:8px 12px}
+.pat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
+.pat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.pat-f{font-family:var(--f-mono);font-size:13.5px;font-weight:500;overflow-wrap:anywhere}
+.pat-zh{font-size:14px}
+.pat-why{font-size:13.5px;color:var(--muted)}
+.pat-group{display:flex;flex-direction:column;gap:10px}
+.pat-gh{font-family:var(--f-display);font-weight:500;font-size:19px;margin:8px 0 0}
+.pat-f{font-size:15px!important}
+.pat-src{font-size:12.5px;color:var(--muted)}
+.pat-ex{margin:2px 0 4px;padding-left:18px;font-size:13.5px;line-height:1.6;display:flex;flex-direction:column;gap:3px}
+.src-t{color:var(--muted);font-size:12px}
+.pat .b{align-self:flex-start}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+table.words{border-collapse:collapse;width:100%;font-size:14.5px}
+table.words td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.words td:first-child{font-weight:700;color:var(--key);white-space:nowrap}
+table.words td:last-child{color:var(--muted);font-size:13px}
+.wcat h2{font-family:var(--f-display);font-weight:500;font-size:19px;margin:6px 0 4px}
+.c-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>口說 Part 1 範例庫</h1>
+    <p class="sub">2026 年 9–12 月題庫 34 個主題、136 題 · 每題一個 7–7.5 分範例：句型簡單，分數靠<b>標色的重點字</b></p>
+  </header>
+
+  <nav class="tabs">
+    <a href="#answers" id="nav-answers">範例回答</a>
+    <a href="#patterns" id="nav-patterns">萬用句型</a>
+    <a href="#words" id="nav-words">重點字總表</a>
+  </nav>
+
+  <section id="view-answers" class="wrap" style="gap:14px">
+    <div class="formula" aria-label="回答公式">
+      <div><b>① 直接回答</b><span>第一句就回答，不繞圈</span><br><code>Yes, I do. / Not really.</code></div>
+      <div><b>② 原因</b><span>一個原因，用 because 帶出</span><br><code>… mainly because …</code></div>
+      <div><b>③ 例子或細節</b><span>一個具體例子，放進重點字</span><br><code>For example, … / So …</code></div>
+    </div>
+    <div class="tools">
+      <div class="tools" id="cats"></div>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="搜尋題目或單字，例如 congestion、shoes">
+      <label class="sw" for="hide"><input type="checkbox" id="hide"> 先遮住答案（自己答完再點開）</label>
+      <label class="sw" for="onlyhard"><input type="checkbox" id="onlyhard"> 只看還不熟的</label>
+    </div>
+    <p class="note">範例內容是照作者的背景寫的（建築碩士、台中、自己做電子音樂），考試時換成你自己的真實經驗，不要整段背。</p>
+    <div id="patfilter" class="patfilter" hidden></div>
+    <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+  </section>
+
+  <section id="view-patterns" hidden>
+    <p class="note" style="margin-bottom:10px">換到任何題目都能套的萬用句型，照回答順序排：① 開頭 → ② 原因 → ③ 例子 → ④ 過去現在未來 → ⑤ 收尾，⑥ 是想不到時救命用。參考你給的考官模擬考影片裡 8 分、7.5 分考生的說法。先挑 6–8 個最順口的背熟，一題用一兩個就好。範例庫裡用到的萬用句型會畫綠色底線。</p>
+    <div id="patterns" style="display:flex;flex-direction:column;gap:18px"></div>
+  </section>
+
+  <section id="view-words" hidden>
+    <p class="note" style="margin-bottom:10px">每題標的重點字整理在這裡，依分類排。考前看這頁：看英文說中文，再試著用它造一句。</p>
+    <div id="words" style="display:flex;flex-direction:column;gap:16px"></div>
+  </section>
+</div>
+
+<script>
+/* {字|中文} 標重點字 */
+const CATS = [
+ { id: "core", name: "必考：自己與住處", topics: [
+  ["Work or studies", [
+   ["Do you work or are you a student?", "I'm a student. I'm doing a master's degree in architecture, and before that I did my bachelor's at National Cheng Kung University. It's quite {demanding|要求很高的}, but I enjoy it, especially when I get to design real spaces. Most of my week is spent in the design studio, working on drawings and models."],
+   ["Why did you choose your major?", "Mainly because I've always been {fascinated by|對…著迷} how buildings shape people's daily lives. When I was a kid, I loved drawing houses, so architecture felt like a natural choice. It also combines creativity with practical problem-solving, which suits my personality."],
+   ["What is the most interesting part of your studies?", "I'd say using AI in design. For example, I can describe a building in words and the computer creates a rough model. It really {streamlines|簡化、讓流程更順} the design process. It saves me a lot of time, so I can focus more on the actual ideas."],
+   ["What do you plan to do after you graduate?", "I'm applying for programmes in the US at the moment. If everything goes well, I'd like to {pursue|追求、從事} a career in design technology and work abroad for a few years. After that, I'd probably come back to Taiwan and start my own small studio."]]],
+  ["Home / accommodation", [
+   ["Do you live in a house or an apartment?", "I live in a house with my family, which is a bit unusual in Taiwan, because most people in cities live in apartments. It's at the foot of a mountain in Taichung, so it's very {peaceful|寧靜的}. I'd say it's the perfect place to relax after a busy week."],
+   ["Which room do you like most in your home?", "My study, definitely. There's a big bookshelf full of architecture books and novels, so it's a really {inspiring|給人靈感的} space. I like reading there on rainy afternoons, especially with a cup of coffee."],
+   ["What would you like to change about your home?", "I'd love to have more storage space. My bookshelf is already full, and books are piling up on the floor, so the study feels quite {cluttered|雜亂的}. A second bookshelf would make a big difference."],
+   ["Do you plan to live there for a long time?", "Probably not. I'm hoping to study abroad next year, so I'll {relocate|搬遷} quite soon. But I'll miss it, especially the hiking trail right behind my house. That's why I'm trying to enjoy it while I can."]]],
+  ["Hometown", [
+   ["Where is your hometown?", "I was born and raised in Taichung, in central Taiwan. It's the second-largest city in the country, but it's less crowded than Taipei, so it has a more {laid-back|悠閒的} atmosphere. The weather is also pleasant, so it's a nice place to grow up."],
+   ["What is your hometown famous for?", "It's best known for bubble tea, because people say it was invented there. It also has some {iconic|具代表性的} modern buildings, like the National Taichung Theater. Its curved walls look nothing like a normal building, so lots of tourists go there to take photos."],
+   ["Has your hometown changed much in recent years?", "Yes, quite a lot. There used to be no MRT, but now we have one line and more are being built. Also, many old areas have been {redeveloped|重新開發} into tall apartment blocks. Honestly, the skyline looks completely different from when I was a kid."],
+   ["Would you like to live there in the future?", "Yes, eventually. My family is there, and the {cost of living|生活成本} is lower than in Taipei. The city is still growing, so there'll be plenty of opportunities for architects. But first, I'd love to live abroad for a while to gain some international experience."]]],
+  ["The area you live in", [
+   ["Do you like the area you live in?", "Yes, I love it. I live at the foot of a mountain, and there's a {hiking trail|登山步道} right behind my house. I can go hiking whenever I want, which is a great way to relax. That's the thing I like most about living there."],
+   ["What facilities are there near your home?", "Not many, to be honest, because it's a quiet {suburban|郊區的} area. There's a convenience store and a small temple, but I have to drive about ten minutes to a supermarket. The upside is that nature is right on my doorstep."],
+   ["Is it a quiet or a busy area?", "It's very quiet, especially at night. In the morning I hear birds instead of traffic. The only time it gets busy is at weekends, when lots of hikers come to use the trails, which can be a bit {disruptive|干擾的}."],
+   ["How could your area be improved?", "I'd say it needs better public transport. There's only one bus an hour, so it's hard to get around without a scooter. More frequent buses would make the area much more {accessible|交通方便、容易到達的}."]]],
+  ["The city you live in", [
+   ["Which city do you live in now?", "I live in Taichung, which is also where I grew up. It's a big city, but it's quite spread out, so it rarely feels {overcrowded|過度擁擠的}. It has a good mix of modern buildings and quiet green areas."],
+   ["What do you like most about this city?", "The weather, definitely. It's sunny most of the year. I also love the Calligraphy Greenway, a long park in the city centre that's perfect for a {leisurely|悠閒的} walk. On weekends, it's full of people walking, shopping and relaxing."],
+   ["Is public transport convenient there?", "Not really, to be honest. We only have one MRT line, so most people ride scooters. But the {infrastructure|基礎建設} is improving, and more lines are planned. So hopefully in ten years, it'll be much easier to get around without a scooter."],
+   ["Would you recommend this city to visitors?", "Yes, I would. The food is great and cheap, and the night markets are really {vibrant|熱鬧、充滿活力的}. I'd just tell visitors to rent a scooter, because getting around can be difficult. Overall, I think it's an underrated city that's well worth a visit."]]],
+ ]},
+ { id: "life", name: "生活習慣與個性", topics: [
+  ["Tiredness", [
+   ["When do you usually feel tired?", "Usually in the late afternoon, especially after a long day in the studio. If I've stayed up late to finish a project, I feel completely {exhausted|筋疲力盡的} the next day. On those days, I find it really hard to concentrate."],
+   ["What do you do when you feel tired?", "I tend to take a short nap or go for a quick hike on the trail behind my house. Fresh air helps me {recharge|恢復精力} much better than drinking more coffee. If I'm really worn out, I just go to bed early and stop working for the day."],
+   ["Do you feel more tired now than when you were younger?", "Yes, definitely. As a kid I had lots of free time and energy. Now my {workload|工作量} is much heavier, with deadlines and applications, so I get tired more easily. I also don't sleep as much as I used to, which definitely doesn't help."],
+   ["Do you think students today are more tired than before?", "I'd say so. These days, they face a lot of {academic pressure|課業壓力}, and many of them use their phones late at night. So a lot of students are {sleep-deprived|睡眠不足的}. Lack of sleep then affects their performance in class, so it becomes a cycle."]]],
+  ["Morning time", [
+   ["Are you a morning person?", "Not really. I'm more {productive|效率高的} at night, especially when I'm designing or making music. In the morning it takes me a while to wake up properly. So I usually leave my most creative work for the evening."],
+   ["What do you usually do in the morning?", "Nothing special, to be honest. I make coffee, check my messages and plan my day. If I have time, I do some light exercise, because it helps me feel more {alert|清醒的}. Then I head to school at around nine."],
+   ["Do you eat breakfast every day?", "Most days, yes. I normally have something simple, like a sandwich from a convenience store. Skipping breakfast affects my {concentration|專注力}, so I try not to miss it. If I don't eat anything, I usually feel hungry and distracted by eleven."],
+   ["Is your morning routine different at weekends?", "Yes, quite different. On weekdays my routine is very {structured|有規律的}, but at weekends I sleep in and have a long brunch with friends. That's why I look forward to Saturdays so much."]]],
+  ["Feeling bored", [
+   ["When do you usually feel bored?", "Mainly when I have to wait a long time, like in a queue at the bank. I also get bored in lectures that are too {theoretical|理論性的} and have no real examples. In those situations, I often check my phone just to pass the time."],
+   ["What do you do when you feel bored?", "I tend to listen to music or sketch ideas in my notebook. That way I can {make the most of|善用} the time instead of just scrolling on my phone. Sometimes those quick sketches even turn into ideas for my projects."],
+   ["Did you often feel bored as a child?", "Not very often, because I was always drawing or building things with Lego. Children have a very active {imagination|想像力}, so they can entertain themselves easily. My parents were quite busy, so I learned to keep myself busy too."],
+   ["Do you think feeling bored can be useful?", "Yes, I think so. When I'm bored, my mind starts to wander, and that's often when I come up with new ideas. So boredom can actually {stimulate|激發} creativity. These days, people rarely feel bored because of their phones, and maybe that's a pity."]]],
+  ["Tidiness", [
+   ["Are you a tidy person?", "I'd say fairly tidy, but not perfect. During busy project weeks my desk gets quite {chaotic|混亂的}, but I always clean it up once the deadline is over. A clean space helps me start fresh on the next project."],
+   ["How often do you clean your room?", "I do a quick tidy-up every few days and a {thorough|徹底的} clean once a week, usually on Sunday. It makes the new week feel fresh. I also tend to clear my desk every evening, so I don't wake up to a mess."],
+   ["Do you think it is important to keep your desk tidy?", "Yes, I do. A tidy desk helps me focus, because I'm not {distracted|分心的} by the things around me. It also saves time, since I can find what I need quickly. Honestly, when my desk is messy, my mind feels messy too."],
+   ["Were you tidy when you were a child?", "Not at all, to be honest. My toys were always all over the floor. I only became more {organised|有條理的} when I started university and had to manage my own space. Living alone made me realise that nobody else was going to clean up for me."]]],
+  ["Politeness", [
+   ["Do you think you are a polite person?", "I think so. I'm the kind of person who always says thank you and listens carefully when people are talking. Being {respectful|尊重人的} costs nothing, but it makes a big difference. I also try to be on time, because being late can seem rude."],
+   ["How do people show politeness in your culture?", "In Taiwan, people use respectful words, especially with older people, and try not to be too direct. For example, we usually {decline|婉拒} an invitation in a very indirect way. We also use both hands when we give something to someone older."],
+   ["Who taught you to be polite?", "Mainly my parents. They were quite strict about {manners|禮貌、規矩}, like greeting relatives and not interrupting adults. My teachers also reinforced those habits. Looking back, I'm really grateful that they were so strict."],
+   ["Are people today less polite than in the past?", "In some ways, yes. People are often so busy with their phones that they forget basic {courtesy|禮貌}, like saying hello or holding the door for others. But overall, I think most people are still kind and polite in person."]]],
+  ["Name", [
+   ["What is your full name?", "My full name is (你的名字). In Chinese the family name comes first, which is the opposite of the Western {convention|慣例}. Most of my friends just call me by my English name. It's easier for people from other countries to remember."],
+   ["Does your name have a special meaning?", "Yes, it does. My parents chose characters that mean something like 'bright' and 'broad'. They hoped I would grow up to be {optimistic|樂觀的} and open-minded. I really like the meaning, which feels very positive."],
+   ["Who gave you your name?", "My grandfather chose it. In many Taiwanese families, older relatives choose the name, and sometimes they even ask a fortune teller to make sure it's {auspicious|吉利的}. I still remember him telling me the story behind it."],
+   ["Would you like to change your name?", "No, I wouldn't. My name is part of my {identity|身分認同}, and it carries my parents' hopes for me. Changing it would feel quite strange. Even if some people find it hard to pronounce, I'd rather keep it."]]],
+ ]},
+ { id: "things", name: "日常物品", topics: [
+  ["Shoes", [
+   ["Do you like buying shoes?", "Not really. I only buy shoes when my old pair is {worn out|穿壞了}. I'd rather spend money on books or music equipment. Usually I just go to a store, pick a pair that fits, and that's it."],
+   ["What kind of shoes do you usually wear?", "Mostly trainers, mainly because I walk a lot and they're comfortable. I prefer simple black or white ones, because they're {versatile|百搭的} and go with everything. I've had the same style for years, so shopping for shoes is really easy."],
+   ["Have you ever bought shoes online?", "Yes, once, but it wasn't a great experience. The size didn't fit, and returning them was a real {hassle|麻煩事}. So now I'd rather try shoes on in a store. Online shopping is fine for other things, but not for shoes."],
+   ["Do you prefer comfortable shoes or fashionable shoes?", "Comfortable ones, definitely. I'm on my feet all day, so comfort is my top {priority|優先考量}. Fashionable shoes look nice, but they're useless if they hurt. I don't really mind how they look, as long as they don't hurt."]]],
+  ["Paper", [
+   ["Do you use a lot of paper in daily life?", "Not as much as before, because most of my notes are on my laptop now. But I still use paper for sketching, because drawing by hand feels more {intuitive|直覺的}. My sketchbook is probably the most important thing in my bag."],
+   ["Do you prefer reading on paper or on a screen?", "I'd say paper, especially for long texts. Compared with screens, it's much easier on the eyes, because reading on a screen for hours causes {eye strain|眼睛疲勞}, and I remember things better when I read a printed copy. I can also write notes in the margins, which helps me think."],
+   ["Is paper still important for students?", "I think so, especially for exams and quick notes. Writing by hand helps students {absorb|吸收} information better than typing. Also, students still have to write most exams on paper."],
+   ["How can people use less paper?", "People could print only when it's really necessary and use both sides of the page. Schools and offices could also switch to {digital alternatives|數位替代方案}. Overall, it saves money and is much better for the environment."]]],
+  ["Watch", [
+   ["Do you wear a watch?", "No, I don't. I just check the time on my phone. I used to wear one in high school, but now it feels a bit {redundant|多餘的}. My phone tells me the time, the weather and my schedule, so I don't need anything else."],
+   ["Have you ever received a watch as a gift?", "Yes, my parents gave me one when I finished high school. It wasn't expensive, but it has {sentimental value|紀念價值}, so I still keep it. It reminds me of that time in my life, which is why I'd never throw it away."],
+   ["Why do some people wear expensive watches?", "Mainly to show their {status|身分地位}. For some people, a luxury watch is like jewellery, and it can also be a long-term investment. Personally, I'd rather spend that money on travelling."],
+   ["Do you think watches will disappear in the future?", "I don't think so. Traditional watches may become less common, but smartwatches are popular because they {monitor|監測} your health, like your heart rate and sleep. So I think watches will change rather than disappear."]]],
+  ["Headphones", [
+   ["Do you use headphones?", "Yes, definitely. I wear them almost every day, especially on the bus and in the studio. They help me {block out|隔絕} noise and concentrate. Without them, I'd find it really hard to study in public places."],
+   ["What do you use headphones for?", "Mainly for music and podcasts. I also make electronic music, so I need headphones with {accurate|準確的} sound to hear every detail. Cheap headphones often hide small problems in a track."],
+   ["Do you prefer wireless or wired headphones?", "It depends on what I'm doing. For everyday use, I prefer wireless ones, because they're more {portable|方便攜帶的}. But for making music, I use wired ones, because there's no delay. So I actually own both types for different situations."],
+   ["Is it rude to wear headphones while talking to someone?", "Yes, I think so. It shows you're not fully paying attention, so it can seem {disrespectful|不尊重的}. I always take them off when someone talks to me. It's just basic respect, especially with older people."]]],
+  ["Mirrors", [
+   ["Do you often look in the mirror?", "Not very often, maybe a few times a day before I go out. I'm not very {appearance-conscious|在意外表的}, so I just check quickly that I look tidy. I'd rather spend that time on something more useful."],
+   ["Do you have many mirrors at home?", "Not many, just one in the bathroom and a long one by the door. Some people put mirrors in small rooms to make them look more {spacious|寬敞的}. It's a simple design trick, but it really works."],
+   ["Have you ever bought a mirror?", "Yes, a full-length mirror when I moved into my apartment. It made the room brighter, because it {reflects|反射} the light from the window. I'd say it's one of the cheapest ways to improve a small room."],
+   ["Why do some buildings use mirrors or reflective glass?", "Partly for {aesthetic|美觀的} reasons, because it makes buildings look modern. Reflective glass also blocks some heat from the sun, so it improves {energy efficiency|能源效率}. However, they can also reflect sunlight onto nearby streets, which is a problem in hot cities."]]],
+  ["Clothing", [
+   ["What kind of clothes do you usually wear?", "Usually something casual, like a T-shirt and jeans. I care more about comfort than style, and I prefer {neutral colours|素色、中性色} like black, white and grey. That way I don't have to think too much about what to wear every morning."],
+   ["Do you wear different clothes at weekends?", "Not really. My style is pretty {consistent|一致的}, but at weekends I might dress up a bit if I'm meeting friends for dinner. Most of the time, I just wear whatever is clean and comfortable."],
+   ["Do you care about fashion?", "Not much. Trends change so fast that it's hard to keep up. I'd rather buy a few {durable|耐用的} pieces that last for years. Quality matters more to me than following the latest look."],
+   ["Where do you usually buy clothes?", "Mostly online, mainly because there's more choice. But I sometimes go to {second-hand|二手的} shops, because they're cheaper and better for the environment. You can sometimes find really unique pieces there."]]],
+  ["Cars", [
+   ["Do you have a car?", "No, I don't. Most young people in Taiwan ride scooters, because they're cheaper and easier to park. Owning a car in the city is quite {costly|花費高的}. Compared with cars, scooters are much easier to park."],
+   ["Do you like travelling by car?", "It depends on the trip. For long family trips, yes, it's comfortable. But in the city I don't enjoy it, because of the traffic {congestion|壅塞} and the lack of parking. Sometimes it takes longer to find a parking space than to drive there."],
+   ["Is driving common where you live?", "Not as common as riding scooters. People usually drive only when they have kids or travel far. For short trips, scooters are much more {practical|實用的}. Also, parking in the city centre is difficult and expensive."],
+   ["Would you like to buy an electric car?", "Yes, maybe in the future. They're quieter and produce fewer {emissions|排放}, so they're better for air quality. But at the moment they're still quite expensive. Hopefully the price will come down as the technology improves."]]],
+ ]},
+ { id: "fun", name: "興趣、娛樂、網路", topics: [
+  ["Music", [
+   ["What kind of music do you like?", "I'm a big fan of electronic music and R&B. Since I started making my own tracks, I pay more attention to how the sounds are {layered|層層堆疊的}, not just the melody. I like music with a strong beat that makes me want to move."],
+   ["When do you usually listen to music?", "Pretty much all the time, to be honest. I always have music on in the studio, because it helps me stay {focused|專注的}. But when I need to think hard, I switch to music without lyrics. Music basically keeps me company when I work late."],
+   ["Did you learn to play an instrument as a child?", "Only the recorder at school, like most kids in Taiwan. I {picked up|學會} the keyboard much later, when I started making music on my laptop. I learned mostly from online tutorials, so my technique is far from perfect."],
+   ["Has your taste in music changed over time?", "Yes, a lot. As a teenager I listened to whatever was popular, like Mandopop. Now I'm into electronic music, and I {appreciate|欣賞} songs I would have skipped before. Making music myself has really changed the way I listen."]]],
+  ["Singing", [
+   ["Do you like singing?", "I enjoy it, but to be honest, I'm not very good at it. I mostly sing in the shower where nobody can hear me. It's a good way to {relieve stress|紓解壓力}. Sometimes I also sing along to songs while I'm working."],
+   ["Have you ever taken singing lessons?", "No, never. Singing is fun, but it's not really my thing. I'd rather {invest|投入} my time in music production. Maybe in the future, if I have more free time, I'll give it a try."],
+   ["Is karaoke popular in your country?", "Yes, extremely. KTV is a really common way to {socialise|社交} with friends, especially after exams or on birthdays. People often stay there for hours. It's fun even if you're not a good singer, because everyone just enjoys themselves."],
+   ["Do you think everyone can learn to sing well?", "I think most people can improve with practice, but some people have a {natural talent|天賦}. With good training, almost anyone can sing well enough to enjoy it. I'd say the most important thing is to enjoy it and not worry too much about mistakes."]]],
+  ["Jokes & comedies", [
+   ["Do you like watching comedies?", "Yes, I love them. After a long day, a comedy is the best way to {unwind|放鬆}. I especially like sitcoms, because each episode is short. Laughing really helps me forget about stress for a while."],
+   ["Are you good at telling jokes?", "Not really. I'm better at making {witty|風趣機智的} comments in conversation, because I always forget the punchline of a prepared joke. So my friends usually laugh at my bad timing rather than my jokes."],
+   ["What makes you laugh?", "Mostly everyday situations, like funny mistakes my friends make. I also enjoy {sarcastic|諷刺的} humour, as long as it isn't mean. Laughing with friends is one of the best parts of my day."],
+   ["Do people in your country share jokes online?", "Yes, all the time. People share memes on LINE and Instagram, and some of them {go viral|爆紅} within hours. They've become part of our pop culture, especially for young people. Sometimes I even learn about the news through memes."]]],
+  ["Travelling", [
+   ["Do you like travelling?", "Yes, definitely. Travelling helps me {broaden my horizons|開闊眼界}, and as an architecture student, I love seeing famous buildings in person. It also gives me fresh ideas for my own design work."],
+   ["Who do you usually travel with?", "It depends on the trip. For short trips, I usually go with friends from university, because we enjoy the same things, like museums. But for longer holidays, I travel with my family, which is more relaxing but less {adventurous|有冒險精神的}. We usually spend the whole day walking around and taking photos."],
+   ["What kind of places do you like to visit?", "I prefer cities with a rich {cultural heritage|文化遺產}, like Kyoto. I also like quiet natural places where I can escape from the crowds. Walking through the old streets there feels like stepping back in time."],
+   ["Is there a place you would like to travel to in the future?", "I'd love to visit Barcelona to see Gaudí's buildings. His work is so {distinctive|獨特的}, and I've only seen it in textbooks. I hope I can go there once I'm studying abroad."]]],
+  ["Social media", [
+   ["Which social media apps do you use?", "Mainly Instagram and LINE. I'm a big fan of Instagram, because I follow lots of architects there for design {inspiration|靈感}. I use LINE to chat with friends and family. It's also a good way to see what's happening in the design world."],
+   ["How much time do you spend on social media each day?", "It really depends on how busy I am. During exam weeks, it's only about thirty minutes, but at weekends it can be two hours. It's quite {addictive|讓人上癮的}, so I've set a screen-time limit on my phone. That way, I don't waste my whole evening scrolling."],
+   ["What do you usually post?", "Not much, honestly. I sometimes post photos of my models or places I've travelled to. I'm quite a {reserved|內斂的} person, so I don't share my daily life. I prefer to keep most things offline."],
+   ["Do you think social media is good for young people?", "It has pros and cons. It helps them stay connected, but they often compare themselves with others online, which can hurt their {self-esteem|自尊心}. So I think young people should learn to use it in a healthy way."]]],
+  ["Websites", [
+   ["What websites do you visit most often?", "Mostly YouTube and architecture websites like ArchDaily, where I read {case studies|案例研究} of new buildings. I also use Google Maps a lot, especially when I travel. It's a great way to keep up with what's happening in my field."],
+   ["Have you ever made your own website?", "Yes, I made a simple website for my {portfolio|作品集}, to show my design projects. I used a template, which made it quite easy. It's really useful when I apply for jobs or schools."],
+   ["What makes a website easy to use?", "A {user-friendly|好上手的} website has a clear layout and loads quickly. If there are too many ads, I tend to leave straight away. Good navigation also matters, so you can find what you need in a few clicks."],
+   ["Do you prefer using apps or websites?", "Apps, when I'm {on the go|外出時}, because they're quicker on my phone. But for work, I prefer websites on my laptop, because the screen is bigger. So it really depends on what I'm doing."]]],
+  ["Advertisement", [
+   ["Do you pay attention to advertisements?", "Not really. Most ads are quite {repetitive|重複的}, so I usually skip them. I only notice them when they're creative or funny. A clever advert can actually make me remember a brand."],
+   ["Where do you usually see advertisements?", "Mostly online, like on YouTube and Instagram. There are also lots of {billboards|廣告看板} along the roads and screens in MRT stations. It's almost impossible to avoid them in the city."],
+   ["Have you ever bought something because of an advert?", "Yes, I remember buying a pair of headphones. The ad appeared right after I searched for them, so it was very {targeted|精準投放的}, and I ended up buying them. It was a little scary how well the app knew what I wanted."],
+   ["Do you think there are too many adverts today?", "Yes, definitely. You can't watch a video without an ad first, which feels quite {intrusive|侵擾人的}. Ads also make people buy things they don't really need. I think there should be stricter rules on online advertising."]]],
+  ["Shopping", [
+   ["Do you enjoy shopping?", "Not really. I'm not a big fan of shopping, because it's quite {time-consuming|耗時的}. I usually decide what I want before I go and buy it quickly. I'd rather spend my weekends doing something more relaxing."],
+   ["Do you prefer shopping online or in stores?", "Online for most things, because I can {compare prices|比價} easily. But for clothes I prefer stores, so I can try things on. Clothes sizes are so different between brands, which makes online shopping risky."],
+   ["What was the last thing you bought?", "A set of drawing pens for my sketches. They were a bit expensive, but the quality is great, so I think it was a {worthwhile|值得的} purchase. I'd say good tools really make my drawings look more professional."],
+   ["Do you usually shop alone or with others?", "Usually alone, because it's quicker. When I shop with friends, I tend to make {impulse purchases|衝動購物}, so I end up spending too much. Shopping alone helps me stick to my budget."]]],
+ ]},
+ { id: "study", name: "學校、老師、機會", topics: [
+  ["Secondary school", [
+   ["Where did you go to secondary school?", "I went to a high school in Taichung, which was close to my home. It was quite {competitive|競爭激烈的}, so we had lots of exams and studied until late most evenings. It was tough, but it taught me how to manage my time."],
+   ["What was your favourite subject there?", "Art, definitely. It was the only class where I could be creative, and it {sparked|激發} my interest in design, which led me to architecture. My art teacher always encouraged me to try new ideas."],
+   ["Do you still keep in touch with your classmates?", "Yes, definitely, with a few close friends. We have a LINE group and meet up during holidays. It's nice to {catch up|敘舊} and hear what everyone is doing. Even though we live in different cities now, we're still close."],
+   ["What did you dislike about secondary school?", "The {exam-oriented|以考試為導向的} system. We spent most of our time memorising answers instead of thinking for ourselves, which I found quite stressful. I wish we'd had more projects where we could be creative."]]],
+  ["Teachers", [
+   ["Do you remember your first teacher?", "Yes, I do. She was my first-grade teacher, and she was very patient and {encouraging|給人鼓勵的}. She always praised my drawings. I still remember her warm smile on the first day of school."],
+   ["What makes a good teacher?", "I'd say a good teacher is {passionate|充滿熱忱的} about their subject and explains ideas clearly. They also give useful feedback, so students know how to improve. Most importantly, they make students want to learn more."],
+   ["Would you like to be a teacher?", "Maybe later in my career. I'd love to teach design at a university, but first I want to gain more {hands-on|實際動手的} experience. Real project experience would make my teaching more useful for students."],
+   ["Have you ever had a teacher who changed your life?", "Yes, a design professor at university. He taught me that good design starts from people's needs, not appearance, and that {perspective|觀點} changed how I work. I still remember his advice and use it in every project."]]],
+  ["Science", [
+   ["Did you like science at school?", "Yes, especially physics, because it explains how things work in real life. It's also useful in architecture, for example when we solve {structural|結構上的} problems. I liked doing experiments much more than memorising formulas."],
+   ["Which science subject interests you most?", "Physics, mainly because it's closely related to my field. Understanding heat and light helps me design buildings that are {energy-efficient|節能的}. That's becoming more important because of climate change."],
+   ["Do you watch science programmes?", "Sometimes, mostly short YouTube videos about space or new technology. They explain {complex|複雜的} ideas in a simple way, which I really like. Sometimes I watch them before bed to relax."],
+   ["How does science affect your daily life?", "In almost every way. My phone, the internet and even the medicine I take all come from scientific {breakthroughs|重大突破}. Life would be very different without them. To be honest, I think we often take science for granted."]]],
+  ["Opportunities", [
+   ["What opportunities do you have in your studies or work now?", "At the moment, I can work with AI tools in design research. It's a new field, so it's a great chance to develop {cutting-edge|最先進的} skills. Not many students have this kind of experience yet, so I feel lucky."],
+   ["Have you ever missed a good opportunity?", "Yes, I once missed an exchange programme because I applied too late. I really regretted it, and since then I've been much more {proactive|積極主動的}. These days, I always check deadlines early and apply as soon as I can."],
+   ["Do young people today have more opportunities than before?", "In some ways, yes. The internet gives them online courses and global jobs. But there's also {fierce competition|激烈競爭}, so it isn't always easier. So young people need to work harder to stand out."],
+   ["How do you usually prepare for a new opportunity?", "I tend to do some research first and talk to people with experience. Then I break the task into small steps, so it feels more {manageable|做得到、可應付的}. This helps me feel less nervous and more confident."]]],
+ ]},
+ { id: "nature", name: "自然、環境、飲食", topics: [
+  ["Rubbish and recycling", [
+   ["Do you recycle at home?", "Yes, definitely. In Taiwan, recycling is part of daily life. I {sort|分類} plastic, paper and food waste every day, so it's become a habit. It only takes a few minutes, and it feels good to help the environment."],
+   ["Is it easy to recycle where you live?", "Yes, very easy. Rubbish trucks come every evening and play music, so everyone knows when to bring their rubbish out. The system is very {well-organised|組織完善的}. That's why visitors are often surprised by how clean our streets are."],
+   ["Did you learn about recycling at school?", "Yes, from primary school. Each class had its own recycling bins, which helped us develop {environmental awareness|環保意識} from a young age. Now recycling feels completely natural to me."],
+   ["What could people do to produce less rubbish?", "People could bring their own bags and cups and avoid {single-use|一次性的} plastic. Buying fewer things in the first place also helps a lot. Overall, small changes in daily habits can make a big difference."]]],
+  ["Public gardens and parks", [
+   ["Do you often go to parks?", "Not that often, to be honest, because I have a mountain right behind my house. I'd rather go hiking there, because being in nature helps me {clear my head|讓腦袋清醒}. But I do go to city parks when I meet friends."],
+   ["What do people usually do in parks in your city?", "It depends on the time of day. Older people do tai chi in the morning, families bring kids to the playground, and young people go jogging. Parks are an important {communal|大家共享的} space. On weekends, some parks also hold small markets and concerts."],
+   ["Was there a park near your home when you were young?", "Yes, there was a small one next to my primary school. I played there almost every day after class, so it's one of my {fondest|最美好的} childhood memories. Kids today spend more time indoors, which is a bit sad."],
+   ["How could parks in your city be improved?", "I'd say they need more {shade|遮蔭}, because Taiwan is so hot. They could plant more trees and add more benches, so people can stay longer. Better lighting at night would also make people feel safer."]]],
+  ["Outer space and stars", [
+   ["Do you like looking at the stars?", "Yes, definitely, but I don't get many chances. When I see a clear night sky in the mountains, it reminds me how {vast|廣大的} the universe is. It makes my own problems feel much smaller."],
+   ["Is it easy to see stars where you live?", "Yes, fairly easy, because I live at the foot of a mountain. Compared with the city centre, there's much less {light pollution|光害}, so on clear nights I can see quite a lot of stars. For the Milky Way, though, my favourite place is Hehuanshan, a mountain in central Taiwan."],
+   ["Would you like to travel into space?", "If I had the chance, and it was safe, I'd love to. Seeing Earth from space would be a {once-in-a-lifetime|一生一次的} experience, but right now it's too risky for me. Maybe when I'm older, it'll be as normal as taking a plane."],
+   ["Did you learn about space as a child?", "Yes, a little. I remember visiting a {planetarium|天文館} on a school trip, and I was amazed by the stars on the ceiling. That's when I first got curious about space. Since then, I've always enjoyed documentaries about planets."]]],
+  ["Fruit and vegetables", [
+   ["Do you eat a lot of fruit and vegetables?", "I try to. I eat fruit every day, but probably not enough vegetables, because I often eat out. I know a {balanced diet|均衡飲食} is important, so I'm working on it. I tend to buy a salad when I'm too busy to cook."],
+   ["What is your favourite fruit?", "Mango, definitely. Taiwanese mangoes are so sweet and {juicy|多汁的}, especially in summer. Mango shaved ice is one of my favourite desserts. It's something every visitor to Taiwan should try."],
+   ["Did you like vegetables when you were a child?", "Not at all. I hated bitter vegetables like bitter melon, and my parents had to {persuade|說服} me to eat them. Now I actually quite like them. I guess our tastes change as we get older."],
+   ["Is it expensive to buy fresh fruit where you live?", "Usually not, because Taiwan has lots of local farms. But prices can {fluctuate|波動} a lot, especially after typhoons damage the crops. Overall, though, fresh fruit is quite cheap compared with many other countries."]]],
+ ]},
+];
+
+/* ---------- 小工具 ---------- */
+const $ = s => document.querySelector(s);
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c);
+  return n;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const keysOf = a => [...a.matchAll(/\{([^|}]+)\|([^}]+)\}/g)].map(m => [m[1], m[2]]);
+const plain = a => a.replace(/\{([^|}]+)\|[^}]+\}/g, "$1");
+function richAnswer(a) {
+  return a.split(/(\{[^}]+\})/).flatMap(part => {
+    const m = part.match(/^\{([^|}]+)\|([^}]+)\}$/);
+    return m ? [el("mark", { class: "k", title: m[2] }, m[1])] : underline(part);
+  });
+}
+
+/* 常用句型：參考考官模擬考 8 分、7.5 分考生 Part 1 的原話整理；re 用來在範例裡畫底線 */
+const PATTERNS = [
+ // ① 開頭：第一句就回答
+ { id: "open", g: "① 開頭：第一句就回答", re: /(?:Yes, definitely|, definitely\.|Definitely\.|Not really[,.]|Not (?:much|many|very often|at all)[,.]|Not as \w+ as)/,
+   frame: "Yes, definitely. / Not really, to be honest.", zh: "第一句馬上回答。否定時用 Not really / Not much，不要只說 No。",
+   why: "考官要先聽到你直接回應題目；Not really 比 No 自然，而且逼你接著講原因。",
+   ex: ["Do you like cooking? — Not really, to be honest. I'm not very patient in the kitchen.", "Do you enjoy travelling? — Yes, definitely. It's my favourite way to relax.", "Do you read a lot? — Not as much as I used to, because I'm always busy."],
+   src: "7.5 分考生：Not really, as I am very bad at maintaining plant life." },
+ { id: "depends", g: "① 開頭：第一句就回答", re: /[Ii]t (?:really )?depends on/,
+   frame: "It really depends on …. For …, I …. But for …, I ….", zh: "不好回答、兩種情況都有的題目。分兩種情況各說一句。",
+   why: "一句話就做到「分情況說明」，回答自然變長、有條理，流利與連貫加分。",
+   ex: ["Do you prefer texting or calling? — It really depends on who I'm talking to. For friends, I usually text. But for my parents, I prefer to call.", "Do you like rainy days? — It depends on what I'm doing. If I'm at home, I love them. But if I have to go out, they're annoying.", "How often do you eat out? — It depends on how busy I am. During exam weeks, almost every day."],
+   src: "8 分考生：It really depends on who I'm talking to." },
+ { id: "say", g: "① 開頭：第一句就回答", re: /I'd say/,
+   frame: "I'd say …", zh: "給看法、選答案，取代一直說 I think。",
+   why: "整場都用 I think 是 5–6 分的特徵；換個說法就是詞彙有彈性。",
+   ex: ["What's your favourite season? — I'd say autumn, because it's cool but not too cold.", "Are you a tidy person? — I'd say fairly tidy, but not perfect.", "Which app do you use most? — I'd say Instagram, mainly for design inspiration."],
+   src: "8 分考生：I would say I listen to a lot of different genres." },
+ { id: "fan", g: "① 開頭：第一句就回答", re: /(?:I'm (?:not )?a (?:big|huge) fan of|not really my thing)/,
+   frame: "I'm a big fan of … / …, but it's not really my thing.", zh: "說喜歡或不喜歡，取代 I like / I don't like。",
+   why: "道地的口語說法，正是 7 分詞彙描述裡的「較少見、慣用的說法」。",
+   ex: ["I'm a big fan of Japanese food, especially ramen.", "Karaoke is fun, but it's not really my thing.", "I'm not a big fan of shopping malls, because they're always crowded."],
+   src: "8 分考生：I'm a big fan of watching Premier League. / it's not really my thing." },
+ { id: "kind", g: "① 開頭：第一句就回答", re: /I'm the kind of person who/,
+   frame: "I'm the kind of person who …", zh: "談個性、習慣的題目（tidy、morning person、patient…）。",
+   why: "who 子句＝複雜句，一句同時回答題目又帶出原因。",
+   ex: ["I'm the kind of person who likes to plan everything in advance.", "I'm the kind of person who gets bored easily, so I always need something to do.", "I'm the kind of person who prefers staying at home at weekends."],
+   src: "8 分考生：I'm the type of person who really likes to step out of my comfort zone." },
+ // ② 原因與偏好
+ { id: "mainly", g: "② 原因與偏好", re: /(?:[Mm]ainly (?:because|for|to)|[Tt]he main reason is)/,
+   frame: "Mainly because … / The main reason is that …", zh: "回答 why。只給一個最主要的原因，講清楚。",
+   why: "一個原因講清楚，比急著列三個原因更有條理、更流利。",
+   ex: ["Why do you like your hometown? — Mainly because it's quiet and close to nature.", "The main reason is that I don't have much free time.", "I take the bus, mainly to save money."],
+   src: "" },
+ { id: "rather", g: "② 原因與偏好", re: /I'd rather/,
+   frame: "I'd rather … than …", zh: "二選一、偏好的題目（online or in stores、alone or with friends…）。",
+   why: "比 I prefer 更口語，句型裡就包含比較，文法上加分。",
+   ex: ["I'd rather read on paper than on a screen.", "I'd rather stay at home than go to a crowded party.", "I'd rather spend money on travelling than on clothes."],
+   src: "" },
+ { id: "which", g: "② 原因與偏好", re: /, which /,
+   frame: "…, which is …", zh: "在句尾補充說明前面那整句話。",
+   why: "最好用的複雜句。文法 7 分要「簡單句和複雜句都用得出來」。",
+   ex: ["I live near a mountain, which is great for hiking.", "Most of my friends use LINE, which is very popular in Taiwan.", "I usually skip breakfast, which isn't very healthy."],
+   src: "8 分考生：It's a suburb city which is located in Gyeonggi Province." },
+ // ③ 例子與細節
+ { id: "like", g: "③ 例子與細節", re: /(?:, like (?:a |the |when )?[A-Za-z]|[Ff]or example,)/,
+   frame: "…, like … / For example, …", zh: "講完原因馬上給一個具體例子。",
+   why: "例子讓回答有內容又變長；高分考生一場用 like 舉例三十次以上。",
+   ex: ["I love outdoor activities, like hiking and cycling.", "For example, last weekend I hiked for three hours.", "I eat a lot of fruit, like mangoes and bananas."],
+   src: "7.5 分考生：many different types of plants, like really big ones." },
+ { id: "especially", g: "③ 例子與細節", re: /,? especially /,
+   frame: "…, especially …", zh: "先講大範圍，再點出最重要的那一個。",
+   why: "一個字就把回答變具體，四位高分考生都用。",
+   ex: ["I like sports, especially basketball.", "Taichung is hot, especially in July.", "I listen to music all the time, especially when I'm working."],
+   src: "8 分考生：I like both playing and watching sports, especially soccer." },
+ { id: "remember", g: "③ 例子與細節", re: /I (?:still )?remember/,
+   frame: "I still remember … / I remember when …", zh: "小時候、第一次的題目，帶出一個具體回憶。",
+   why: "說故事＝自然延伸，也同時用到過去式。",
+   ex: ["I still remember my first bike. It was red and too big for me.", "I remember when my dad taught me to swim.", "I still remember the smell of my grandma's kitchen."],
+   src: "7.5 分考生：I do remember that in my house there were many different types of plants." },
+ // ④ 過去、現在、未來
+ { id: "past", g: "④ 過去、現在、未來", re: /(?:used to|When I was (?:a kid|a child|young)|As a (?:kid|teenager)|These days|these days|Nowadays|nowadays)/,
+   frame: "When I was a kid, I used to …, but these days I ….", zh: "Part 1 幾乎每個主題都會問「小時候呢？」「現在呢？」",
+   why: "一句用到過去和現在，展示時態控制；四位高分考生每人都用 used to。",
+   ex: ["When I was a kid, I used to hate vegetables, but these days I eat them every day.", "I used to play piano, but these days I don't have time.", "When I was young, I used to watch a lot of TV, but now I mostly use YouTube."],
+   src: "8 分考生：Back when I was in elementary school, I did not have a smartphone." },
+ { id: "compared", g: "④ 過去、現在、未來", re: /[Cc]ompared (?:with|to)/,
+   frame: "Compared with …, … is much more …", zh: "兩個東西比較：以前／現在、城市／鄉下、網路／實體。",
+   why: "比較級＋具體對比，詞彙和文法一起加分。",
+   ex: ["Compared with Taipei, Taichung is much more relaxed.", "Compared with ten years ago, people are much more dependent on their phones.", "Compared with buses, the MRT is much more reliable."],
+   src: "8 分考生：comparably more peaceful than Seoul." },
+ { id: "chance", g: "④ 過去、現在、未來", re: /(?:[Ii]f I (?:had|have|get) (?:the |a )?chance|I'd love to)/,
+   frame: "If I had the chance, I'd love to …", zh: "未來、想做、想去的題目。",
+   why: "假設語氣（If I had…, I'd…）是 7 分文法要的「複雜結構」，又很好套。",
+   ex: ["If I had the chance, I'd love to live in Japan for a year.", "If I had more free time, I'd love to learn the guitar.", "If I had the chance, I'd love to try paragliding."],
+   src: "8 分考生：If I have a chance, I'd like to try to play baseball." },
+ // ⑤ 收尾
+ { id: "thatswhy", g: "⑤ 收尾：把答案拉回題目", re: /(?:[Tt]hat's (?:another reason )?why|[Tt]hat's the thing)/,
+   frame: "That's why … / That's the thing I like most about it.", zh: "最後一句，把答案收回題目。",
+   why: "有頭有尾＝連貫（coherence）。考官聽得出你講完了，而不是講到一半停住。",
+   ex: ["…so that's why I hardly ever drive.", "It's quiet and green. That's the thing I like most about it.", "That's another reason why I love living there."],
+   src: "8 分考生：So that's the thing that I like about my hometown." },
+ { id: "overall", g: "⑤ 收尾：把答案拉回題目", re: /(?:Overall,|So overall)/,
+   frame: "So overall, I'd say …", zh: "講了好幾點之後，用一句總結。",
+   why: "總結句讓長回答有結構。",
+   ex: ["So overall, I'd say it's a great place to grow up.", "So overall, I'd say social media does more good than harm.", "Overall, I'm quite happy with my routine."],
+   src: "" },
+ // ⑥ 救命：腦袋空白時
+ { id: "think", g: "⑥ 救命：腦袋空白時", re: /(?:never really thought about|That's an interesting question|That's a good question)/,
+   frame: "That's an interesting question. I've never really thought about it, but I guess …", zh: "完全沒想法時先說這句，爭取 3 秒想內容。",
+   why: "評分看流利：沉默扣分，自然的填充句不扣分（8 分描述：停頓是在想內容，不是在找字）。",
+   ex: ["Do you like mirrors? — That's an interesting question. I've never really thought about it, but I guess I don't look in the mirror much.", "That's a good question. I guess the main reason is convenience.", "I've never really thought about it, but I'd say probably not."],
+   src: "" },
+ { id: "honest", g: "⑥ 救命：腦袋空白時", re: /(?:To be honest|to be honest|Honestly)/,
+   frame: "To be honest, …", zh: "答案很普通、或跟一般人不一樣時，用它開頭。",
+   why: "讓簡單的答案聽起來自然真實，也是常見的口語連接詞。",
+   ex: ["To be honest, I don't really care about fashion.", "To be honest, I've never been very good at maths.", "Not really, to be honest. I prefer staying in."],
+   src: "" },
+];
+function patternsIn(text) { return PATTERNS.filter(p => p.re.test(text)); }
+// 在一段文字裡把句型畫底線
+function underline(text) {
+  const hits = [];
+  for (const p of PATTERNS) { const m = text.match(p.re); if (m) hits.push({ s: m.index, e: m.index + m[0].length, p }); }
+  hits.sort((a, b) => a.s - b.s);
+  const out = []; let pos = 0;
+  for (const h of hits) { if (h.s < pos) continue; out.push(text.slice(pos, h.s), el("u", { class: "pt", title: h.p.zh }, text.slice(h.s, h.e))); pos = h.e; }
+  out.push(text.slice(pos));
+  return out;
+}
+function renderPatterns() {
+  const all = CATS.flatMap(c => c.topics.flatMap(([t, qas]) => qas.map(([q, a]) => ({ t, q, a: plain(a) }))));
+  const groups = [...new Set(PATTERNS.map(p => p.g))];
+  $("#patterns").replaceChildren(...groups.map(g => el("div", { class: "pat-group" },
+    el("h2", { class: "pat-gh" }, g),
+    el("div", { class: "pat-grid" }, PATTERNS.filter(p => p.g === g).map(p => {
+      const uses = all.filter(x => p.re.test(x.a));
+      return el("article", { class: "pat" },
+        el("div", { class: "pat-f" }, p.frame),
+        el("div", { class: "pat-zh" }, el("b", {}, "什麼時候用："), p.zh),
+        el("div", { class: "pat-why" }, el("b", {}, "為什麼高分："), p.why),
+        el("ul", { class: "pat-ex" }, p.ex.map(t => el("li", {}, ...underline(t)))),
+        p.src ? el("div", { class: "pat-src" }, "影片裡的高分考生：" + p.src) : null,
+        uses.length ? el("button", { class: "b", onclick: () => { S.pat = p.id; S.cat = "all"; location.hash = "answers"; renderCats(); renderList(); } }, `範例庫裡用到它的 ${uses.length} 題`) : null);
+    })))));
+}
+
+/* ---------- 範例回答 ---------- */
+const S = { cat: "all", q: "", hide: store.get("p1hide", false), onlyHard: false, pat: "" };
+let known = store.get("p1known", {});
+function renderCats() {
+  const all = CATS.reduce((n, c) => n + c.topics.length, 0);
+  const box = $("#cats"); box.replaceChildren();
+  const mk = (id, name, n) => el("button", { class: "chip", "aria-pressed": String(S.cat === id), onclick: () => { S.cat = id; renderCats(); renderList(); } }, name, el("span", { class: "n" }, n));
+  box.append(mk("all", "全部", all), ...CATS.map(c => mk(c.id, c.name, c.topics.length)));
+}
+function renderList() {
+  const q = S.q.trim().toLowerCase();
+  const out = [];
+  for (const c of CATS) {
+    if (S.cat !== "all" && S.cat !== c.id) continue;
+    for (const [title, qas] of c.topics) {
+      const rows = qas.map((x, i) => [x, i]).filter(([[qq, a], i]) => {
+        const id = title + "#" + i;
+        if (S.onlyHard && known[id]) return false;
+        if (S.pat && !PATTERNS.find(p => p.id === S.pat).re.test(plain(a))) return false;
+        if (!q) return true;
+        return [title, qq, plain(a), keysOf(a).map(k => k.join(" ")).join(" ")].join(" ").toLowerCase().includes(q);
+      });
+      if (!rows.length) continue;
+      out.push(el("article", { class: "topic" },
+        el("div", { class: "topic-h" }, el("h2", {}, title), el("span", { class: "tag" }, c.name)),
+        rows.map(([[qq, a], i]) => {
+          const id = title + "#" + i;
+          const words = plain(a).split(/\s+/).length;
+          const ans = el("p", { class: "a" + (S.hide ? " hidden-a" : ""), title: S.hide ? "點一下看答案" : null, onclick: e => e.currentTarget.classList.remove("hidden-a") }, ...richAnswer(a));
+          const kBtn = el("button", { class: "b", "aria-pressed": String(!!known[id]), onclick: e => {
+            known[id] = !known[id]; if (!known[id]) delete known[id]; store.set("p1known", known);
+            e.currentTarget.setAttribute("aria-pressed", String(!!known[id]));
+          } }, "熟了");
+          return el("div", { class: "qa" },
+            el("div", { class: "q" }, el("span", { class: "no" }, "Q" + (i + 1)), el("span", {}, qq)),
+            ans,
+            el("div", { class: "meta" },
+              el("span", { class: "kw" }, "重點字：", ...keysOf(a).flatMap(([w, zh], j) => [j ? "　" : "", el("b", {}, w), " " + zh])),
+              el("span", {}, words + " 字"),
+              el("span", { class: "row-btns" },
+                kBtn)));
+        })));
+    }
+  }
+  const pf = S.pat ? PATTERNS.find(p => p.id === S.pat) : null;
+  $("#patfilter").replaceChildren(...(pf ? [el("span", {}, "只看用到句型：", el("b", {}, pf.frame)), el("button", { class: "b", onclick: () => { S.pat = ""; renderList(); } }, "顯示全部")] : []));
+  $("#patfilter").hidden = !pf;
+  $("#list").replaceChildren(...(out.length ? out : [el("p", { class: "empty" }, S.onlyHard ? "這一類都標成熟了。" : "沒有符合的題目，換個關鍵字試試。")]));
+}
+
+/* ---------- 重點字總表 ---------- */
+function renderWords() {
+  $("#words").replaceChildren(...CATS.map(c => {
+    const rows = c.topics.flatMap(([title, qas]) => qas.flatMap(([, a]) => keysOf(a).map(([w, zh]) => [w, zh, title])));
+    return el("div", { class: "wcat" }, el("h2", {}, `${c.name} · ${rows.length}`),
+      el("div", { class: "c-wrap" }, el("table", { class: "words" }, el("tbody", {}, rows.map(([w, zh, t]) => el("tr", {}, el("td", {}, w), el("td", {}, zh), el("td", {}, t)))))));
+  }));
+}
+
+/* ---------- 頁面切換（#answers / #words） ---------- */
+function route() {
+  const v = location.hash === "#words" ? "words" : location.hash === "#patterns" ? "patterns" : "answers";
+  for (const k of ["answers", "patterns", "words"]) {
+    $("#view-" + k).hidden = v !== k;
+    $("#nav-" + k).setAttribute("aria-current", v === k ? "page" : "false");
+  }
+  if (v === "words") renderWords();
+  if (v === "patterns") renderPatterns();
+}
+window.addEventListener("hashchange", route);
+
+$("#q").addEventListener("input", e => { S.q = e.target.value; renderList(); });
+$("#hide").checked = S.hide;
+$("#hide").addEventListener("change", e => { S.hide = e.target.checked; store.set("p1hide", S.hide); renderList(); });
+$("#onlyhard").addEventListener("change", e => { S.onlyHard = e.target.checked; renderList(); });
+renderCats(); renderList(); route();
+</script>
+
+</html>
