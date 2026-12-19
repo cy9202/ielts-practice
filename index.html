@@ -1255,7 +1255,7 @@ function renderWrPanel() {
       fs.append(el("label", { class: "f", for: id }, label), input);
       if (fr && fr[key] && fr[key].length) fs.append(frameBox(fr[key], input));
     }
-    p.append(vocabPanel(data), framesBar(data), fs, el("div", { class: "btns" },
+    p.append(vocabPanel(data), modelEssayPanel(), framesBar(data), fs, el("div", { class: "btns" },
       el("button", { class: "b", disabled: WR.step === 0, onclick: () => { WR.step--; renderWrPanel(); } }, "上一步"),
       el("button", { class: "b primary", onclick: () => { WR.step++; renderWrPanel(); } }, WR.step === FIELDS.length - 1 ? "看整篇文章 →" : "下一步")));
     if (WR.step === 0) { const t = WR.sel !== -1 ? W2[WR.sel][0] : data.kind; if (STRUCT[t]) p.append(el("div", { class: "frames" }, el("span", { class: "frames-h" }, "這個題型的標準架構"), el("div", { class: "frame-x" }, STRUCT[t]), el("div", { class: "frame-n" }, STRUCT_TIPS))); }
@@ -1616,8 +1616,8 @@ function vocabUsedView(r, words) {
   const unused = words.filter(w => !used.includes(w));
   return el("div", { class: "frames" },
     el("span", { class: "frames-h" }, `範文用到的主題單字 ${used.length}/${words.length}（綠字）`),
-    el("div", { class: "frame-x" }, used.map(w => `${w.key || w.en}（${w.zh}）`).join("、") || "這篇沒有用到，按「重新改寫一篇」再試。"),
-    unused.length ? el("div", { class: "frame-n" }, "沒用到：" + unused.map(w => w.key || w.en).join("、")) : null);
+    el("div", { class: "frame-x" }, used.map(w => `${w.en}（${String(w.zh).split("／").pop()}）`).join("、") || "這篇沒有用到，按「重新改寫一篇」再試。"),
+    unused.length ? el("div", { class: "frame-n" }, "沒用到：" + unused.map(w => w.en).join("、")) : null);
 }
 
 
@@ -1651,6 +1651,51 @@ function vocabPanel(data) {
     });
   }
   return box;
+}
+
+// 沒時間寫：直接看這題的 7 分範文（不用先作答），每題存一篇在這台電腦
+function modelEssayView(r) {
+  const vw = ((store.get("vocab:" + wrKey(), null) || {}).words || []).slice(0, 8);
+  const names = ["Introduction", "Body 1", "Body 2", "Conclusion"];
+  return el("div", { style: "display:flex;flex-direction:column;gap:12px;white-space:normal" },
+    el("span", { class: "frames-h" }, `7 分範文 · ${r.words} 字 · 每句下面是作用和句型`),
+    ...r.paragraphs.map((p, i) => el("div", {}, el("h4", { style: "margin:0 0 4px" }, names[i] || ""),
+      el("div", { class: "sents" }, p.sentences.map(x => el("div", { class: "sent" },
+        el("span", {}, ...markVocab(x.text, vw)),
+        el("div", { class: "sent-tag" },
+          x.role ? el("span", { class: "sent-role" }, x.role) : null,
+          x.pattern && x.pattern !== "—" ? el("span", { class: "sent-pat" }, x.pattern) : null)))))),
+    vw.length ? vocabUsedView(r, vw) : null,
+    (r.changes || []).length ? el("div", { class: "frames" }, el("span", { class: "frames-h" }, "這篇可以學的地方"),
+      el("ul", { style: "margin:0;padding-left:20px" }, r.changes.map(t => el("li", {}, t)))) : null);
+}
+function modelEssayPanel() {
+  const key = "model:" + wrKey();
+  const cached = store.get(key, null);
+  const box = el("div", { class: "feedback", hidden: !cached });
+  let open = !!cached;
+  if (cached) box.replaceChildren(modelEssayView(cached));
+  const hideBtn = el("button", { class: "b", hidden: !cached, onclick: () => { open = !open; box.hidden = !open; hideBtn.textContent = open ? "收起範文" : "展開範文"; } }, "收起範文");
+  const btn = el("button", { class: "b", onclick: async () => {
+    if (!wrPrompt().trim()) { box.hidden = false; box.textContent = "先選一題或貼上題目。"; return; }
+    btn.disabled = true; box.hidden = false;
+    // 範文要用上主題單字：還沒有就先整理
+    const oldV = store.get("vocab:" + wrKey(), null);
+    if ((oldV || {}).v !== 4) {
+      box.textContent = "先整理這題的主題單字…";
+      const v = await requestVocab(wrPrompt(), "");
+      if (v.words) { if (oldV && oldV.words) removeVocab(oldV.words); store.set("vocab:" + wrKey(), { ...v, words: v.words.slice(0, 8), v: 4 }); addVocab(v.topic, v.words.slice(0, 8)); }
+    }
+    box.textContent = "正在寫這題的 7 分範文，大約 20–30 秒…";
+    const r = await requestRewrite({ fresh: true, type: WR.sel >= 0 ? W2[WR.sel][0] : "opinion", question: wrPrompt(), answer: "", vocab: ((store.get("vocab:" + wrKey(), null) || {}).words || []).slice(0, 8).map(w => w.en).join(", ") });
+    btn.disabled = false;
+    if (!r.paragraphs) { box.textContent = r.message || "這次沒有寫出範文，請再按一次。"; return; }
+    store.set(key, r);
+    box.replaceChildren(modelEssayView(r));
+    open = true; hideBtn.hidden = false; hideBtn.textContent = "收起範文";
+    btn.textContent = "換一篇範文";
+  } }, cached ? "換一篇範文" : "沒時間寫？直接看 7 分範文（簡單字、簡單句型）");
+  return el("div", { style: "display:flex;flex-direction:column;gap:8px" }, el("div", { class: "btns", style: "align-items:center" }, btn, hideBtn), box);
 }
 
 /* ---------- 主題單字（批改時整理的常用單字，依主題分組） ---------- */
